@@ -219,18 +219,17 @@ class ONSExtractor:
         )
 
     def extract_month(
-        self, month: int, *, detailed: bool = False, as_table: bool = False
+        self, year:int, month: int, detailed: bool = False, as_table: bool = False
     ):
-        """Extract one 2026 monthly ONS COFF file using constants.py templates."""
+        """Extract one monthly ONS COFF file using constants.py templates."""
         if (
             not isinstance(month, int)
-            or isinstance(month, bool)
             or not 1 <= month <= 12
         ):
             raise ValueError("month must be an integer from 1 to 12")
         template = COFF_DETAIL_URL_TEMPLATE if detailed else COFF_URL_TEMPLATE
         return self.extract_url(
-            template.replace("{MM}", f"{month:02d}"), as_table=as_table
+            template.format(YYYY=year, MM=f"{month:02d}"), as_table=as_table
         )
 
 
