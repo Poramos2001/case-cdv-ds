@@ -15,12 +15,7 @@ import pyarrow.parquet as pq
 from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import ClientError
-
-from etl.constants import (
-    AWS_REGION,
-    COFF_DETAIL_URL_TEMPLATE,
-    COFF_URL_TEMPLATE,
-)
+from constants import AWS_REGION, COFF_DETAIL_URL_TEMPLATE, COFF_URL_TEMPLATE
 
 LOGGER = logging.getLogger(__name__)
 
@@ -122,7 +117,7 @@ class ONSExtractor:
         )
 
     def extract_url(self, url: str, *, as_table: bool = False):
-        """Return a Pandas DataFrame (or Arrow Table if as_table is True) from 
+        """Return a Pandas DataFrame (or Arrow Table if as_table is True) from
         a cached object, downloading it first if the cache is stale."""
         bucket, key = _object_from_url(url)
         path = self.sync_object(bucket, key)
@@ -206,13 +201,14 @@ class ONSExtractor:
         )
 
     def extract_month(
-        self, year:int, month: int, detailed: bool = False, as_table: bool = False
+        self,
+        year: int,
+        month: int,
+        detailed: bool = False,
+        as_table: bool = False,
     ):
         """Extract one monthly ONS COFF file using constants.py templates."""
-        if (
-            not isinstance(month, int)
-            or not 1 <= month <= 12
-        ):
+        if not isinstance(month, int) or not 1 <= month <= 12:
             raise ValueError("month must be an integer from 1 to 12")
         template = COFF_DETAIL_URL_TEMPLATE if detailed else COFF_URL_TEMPLATE
         return self.extract_url(
