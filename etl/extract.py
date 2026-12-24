@@ -6,11 +6,14 @@ import json
 import logging
 import os
 import tempfile
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlparse
 
 import boto3
+import pandas as pd
+import pyarrow as pa
 import pyarrow.parquet as pq
 from botocore import UNSIGNED
 from botocore.config import Config
@@ -213,6 +216,44 @@ class ONSExtractor:
         template = COFF_DETAIL_URL_TEMPLATE if detailed else COFF_URL_TEMPLATE
         return self.extract_url(
             template.format(YYYY=year, MM=f"{month:02d}"), as_table=as_table
+        )
+
+    def extract_range(
+        self,
+        months: Iterable[tuple[int, int]],
+        as_table: bool = False,
+    ):
+        """Extract every (year, month) pair in `months`, both the regular and
+        the detailed files, and concatenate each kind separately, preserving
+        the order of `months`.
+
+        Returns a `(complex, spe)` tuple: the concatenated regular (not
+        detailed) data and the concatenated detailed data, as Pandas
+        DataFrames (or Arrow Tables if as_table is True)."""
+        months = list(months)
+        if not months:
+            raise ValueError("months must not be empty")
+
+        complex_parts = []
+        spe_parts = []
+        for year, month in months:
+            complex_parts.append(
+                self.extract_month(year, month, as_table=as_table)
+            )
+            spe_parts.append(
+                self.extract_month(
+                    year, month, detailed=True, as_table=as_table
+                )
+            )
+
+        if as_table:
+            return (
+                pa.concat_tables(complex_parts, promote_options="default"),
+                pa.concat_tables(spe_parts, promote_options="default"),
+            )
+        return (
+            pd.concat(complex_parts, ignore_index=True),
+            pd.concat(spe_parts, ignore_index=True),
         )
 
 
