@@ -35,6 +35,7 @@ def build_month_range(
             "first_date and last_date must both be given or both be None"
         )
 
+    # NOTE: Here each month is converted to a zero-based index
     if first_date is None or last_date is None:
         today = date.today()
         end = today.year * 12 + today.month - 1
@@ -49,4 +50,8 @@ def build_month_range(
                 f"first_date {first_date!r} is after last_date {last_date!r}"
             )
 
-    return [divmod(index, 12) for index in range(start, end + 1)]
+    months = []
+    for index in range(start, end + 1):
+        year, month_index = divmod(index, 12)
+        months.append((year, month_index + 1))
+    return months
