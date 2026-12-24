@@ -65,6 +65,8 @@ def _object_from_url(url: str) -> tuple[str, str]:
 
 
 def _safe_key(key: str) -> Path:
+    """Prevents path traversal and other unsafe S3 keys from being used to write
+    to the local filesystem."""
     parts = PurePosixPath(key).parts
     if (
         not parts
@@ -134,7 +136,8 @@ class ONSExtractor:
         )
 
     def extract_url(self, url: str, *, as_table: bool = False):
-        """Return a Pandas DataFrame (or Arrow Table) from a cached object."""
+        """Return a Pandas DataFrame (or Arrow Table if as_table is True) from 
+        a cached object, downloading it first if the cache is stale."""
         bucket, key = _object_from_url(url)
         path = self.sync_object(bucket, key)
         table = pq.read_table(path)
