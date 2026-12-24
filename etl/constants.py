@@ -8,3 +8,5 @@ COFF_URL_TEMPLATE: Final[str] = (
 COFF_DETAIL_URL_TEMPLATE: Final[str] = (
     "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_{YYYY}_{MM}.parquet"
 )
+
+DEFAULT_MONTHS = 6
