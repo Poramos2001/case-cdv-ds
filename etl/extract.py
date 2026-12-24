@@ -18,7 +18,8 @@ import pyarrow.parquet as pq
 from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import ClientError
-from constants import (
+
+from etl.constants import (
     AWS_REGION,
     COFF_DETAIL_URL_TEMPLATE,
     COFF_URL_TEMPLATE,
@@ -281,10 +282,3 @@ class ONSExtractor:
             pd.concat(complex_parts, ignore_index=True),
             pd.concat(spe_parts, ignore_index=True),
         )
-
-
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
-    extractor = ONSExtractor()
-    frame = extractor.extract_month(2026, 11)
-    print(frame.shape)  # noqa: T201
