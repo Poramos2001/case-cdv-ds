@@ -113,22 +113,8 @@ class ONSExtractor:
         return data
 
     def _write_manifest(self) -> None:
-        self._atomic_json(self.manifest_path, self.manifest)
-
-    @staticmethod
-    def _atomic_json(destination: Path, data: dict) -> None:
-        fd, name = tempfile.mkstemp(
-            prefix=".manifest-", suffix=".tmp", dir=destination.parent
-        )
-        try:
-            with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                json.dump(data, stream, indent=2, sort_keys=True)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(name, destination)
-        finally:
-            if os.path.exists(name):
-                os.unlink(name)
+        with open(self.manifest_path, "w", encoding="utf-8") as stream:
+            json.dump(self.manifest, stream, indent=2, sort_keys=True)
 
     def _head(self, bucket: str, key: str) -> ObjectMetadata:
         return ObjectMetadata.from_head(
@@ -179,8 +165,6 @@ class ONSExtractor:
                         for chunk in body.iter_chunks(chunk_size=1024 * 1024):
                             if chunk:
                                 stream.write(chunk)
-                        stream.flush()
-                        os.fsync(stream.fileno())
                 finally:
                     body.close()
 
