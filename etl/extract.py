@@ -18,7 +18,12 @@ import pyarrow.parquet as pq
 from botocore import UNSIGNED
 from botocore.config import Config
 from botocore.exceptions import ClientError
-from constants import AWS_REGION, COFF_DETAIL_URL_TEMPLATE, COFF_URL_TEMPLATE
+from constants import (
+    AWS_REGION,
+    COFF_DETAIL_URL_TEMPLATE,
+    COFF_URL_TEMPLATE,
+    MISSING_OBJECT_CODES,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -229,7 +234,10 @@ class ONSExtractor:
 
         Returns a `(complex, spe)` tuple: the concatenated regular (not
         detailed) data and the concatenated detailed data, as Pandas
-        DataFrames (or Arrow Tables if as_table is True)."""
+        DataFrames (or Arrow Tables if as_table is True).
+
+        A file missing from the bucket is logged as a warning and skipped.
+        Raises FileNotFoundError if no file at all was found for either kind."""
         months = list(months)
         if not months:
             raise ValueError("months must not be empty")
@@ -237,14 +245,32 @@ class ONSExtractor:
         complex_parts = []
         spe_parts = []
         for year, month in months:
-            complex_parts.append(
-                self.extract_month(year, month, as_table=as_table)
-            )
-            spe_parts.append(
-                self.extract_month(
-                    year, month, detailed=True, as_table=as_table
+            for detailed, parts in ((False, complex_parts), (True, spe_parts)):
+                try:
+                    parts.append(
+                        self.extract_month(
+                            year, month, detailed=detailed, as_table=as_table
+                        )
+                    )
+                except ClientError as exc:
+                    code = exc.response.get("Error", {}).get("Code", "")
+                    if code not in MISSING_OBJECT_CODES:
+                        raise
+                    LOGGER.warning(
+                        "Missing %s file for %d-%02d, skipping",
+                        "detailed" if detailed else "regular",
+                        year,
+                        month,
+                    )
+
+        for kind, parts in (
+            ("regular", complex_parts),
+            ("detailed", spe_parts),
+        ):
+            if not parts:
+                raise FileNotFoundError(
+                    f"No {kind} files found for any requested month"
                 )
-            )
 
         if as_table:
             return (
@@ -260,5 +286,5 @@ class ONSExtractor:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     extractor = ONSExtractor()
-    frame = extractor.extract_month(11)
+    frame = extractor.extract_month(2026, 11)
     print(frame.shape)  # noqa: T201

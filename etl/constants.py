@@ -10,3 +10,6 @@ COFF_DETAIL_URL_TEMPLATE: Final[str] = (
 )
 
 DEFAULT_MONTHS = 6
+
+# Error codes S3 returns for HEAD/GET on a key that does not exist.
+MISSING_OBJECT_CODES = ("404", "NoSuchKey", "NotFound")
