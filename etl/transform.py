@@ -134,11 +134,12 @@ def transform_data(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Transform the extracted data and log a data quality report.
 
-    For now only the detailed (SPE) data is transformed, the complex data is
-    returned unchanged.
+    The detailed (SPE) data is cleaned, filtered to the CDV SPEs and gets its
+    project. The complex data only has its duplicate rows dropped.
 
     Args:
-        raw_complex: Eolic complex level data.
+        raw_complex: Eolic complex level data, only duplicate rows are
+            dropped (first occurrence is kept).
         raw_spe: Detailed data.
         max_rows: Maximum number of discarded rows shown in the log. If more
             rows than this were discarded, the full report is also written to
@@ -164,4 +165,11 @@ def transform_data(
 
     spe = _filter_cdv_spes(spe)
 
-    return raw_complex, spe
+    complex_ = raw_complex.drop_duplicates(keep="first")
+    LOGGER.info(
+        "Complex data: dropped %d duplicate rows of %d",
+        len(raw_complex) - len(complex_),
+        len(raw_complex),
+    )
+
+    return complex_, spe
