@@ -13,7 +13,7 @@ DEFAULT_MONTHS = 6
 # Error codes S3 returns for HEAD/GET on a key that does not exist.
 MISSING_OBJECT_CODES = ("404", "NoSuchKey", "NotFound")
 
-CDV_CSV_PATH: Final[str] = "../spes_casa_dos_ventos.csv"
+CDV_CSV_PATH: Final[str] = "etl/spes_casa_dos_ventos.csv"
 
 # Data quality: reasons a detailed row is discarded during transformation.
 REASON_DUPLICATE: Final[str] = "duplicate row"

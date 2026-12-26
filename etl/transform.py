@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from etl.constants import (
+    CDV_CSV_PATH,
     DQ_MAX_ROWS,
     DQ_REPORT_DIR,
     REASON_DUPLICATE,
@@ -51,6 +52,26 @@ def _clean_spe(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     )
     discarded = df.loc[discard, _REPORT_COLUMNS].assign(reason=reasons)
     return df.loc[~discard], discarded
+
+
+def _filter_cdv_spes(df: pd.DataFrame) -> pd.DataFrame:
+    """Keep only the Casa dos Ventos SPEs and add their `projeto`.
+
+    The `ceg_core` (e.g. '033682-3' in 'EOL.CV.MA.033682-3.01') is matched
+    against the `ceg` column of the CDV csv.
+    """
+    projects = pd.read_csv(CDV_CSV_PATH, dtype=str).set_index("ceg")["projeto"]
+
+    df = df.assign(ceg_core=df["ceg"].str.split(".").str[-2])
+    df["projeto"] = df["ceg_core"].map(projects)
+    kept = df.loc[df["projeto"].notna()]
+    LOGGER.info(
+        "CDV filter: kept %d of %d rows (%d SPEs)",
+        len(kept),
+        len(df),
+        kept["ceg_core"].nunique(),
+    )
+    return kept
 
 
 def _format_rows(discarded: pd.DataFrame, limit: int | None) -> list[str]:
@@ -140,5 +161,7 @@ def transform_data(
             encoding="utf-8",
         )
         LOGGER.info("Full data quality report written to %s", path)
+
+    spe = _filter_cdv_spes(spe)
 
     return raw_complex, spe
