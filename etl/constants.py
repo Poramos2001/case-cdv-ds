@@ -12,3 +12,15 @@ DEFAULT_MONTHS = 6
 
 # Error codes S3 returns for HEAD/GET on a key that does not exist.
 MISSING_OBJECT_CODES = ("404", "NoSuchKey", "NotFound")
+
+CDV_CSV_PATH: Final[str] = "../spes_casa_dos_ventos.csv"
+
+# Data quality: reasons a detailed row is discarded during transformation.
+REASON_DUPLICATE: Final[str] = "duplicate row"
+REASON_NULL_WIND: Final[str] = "null val_ventoverificado"
+REASON_NULL_GENERATION: Final[str] = "null val_geracaoverificada"
+REASON_NULL_INVALID_WIND_FLAG: Final[str] = "null flg_dadoventoinvalido"
+REASON_INVALID_WIND: Final[str] = "flg_dadoventoinvalido != 0"
+
+DQ_REPORT_DIR: Final[str] = "data/dq_reports"
+DQ_MAX_ROWS: Final[int] = 20
