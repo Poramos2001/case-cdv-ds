@@ -24,3 +24,8 @@ REASON_INVALID_WIND: Final[str] = "flg_dadoventoinvalido != 0"
 
 DQ_REPORT_DIR: Final[str] = "data/dq_reports"
 DQ_MAX_ROWS: Final[int] = 20
+
+# Data loading: output paths and filenames
+PROCESSED_DIR: Final[str] = "data/processed"
+PROCESSED_COMPLEX_FILENAME: Final[str] = "complex.parquet"
+PROCESSED_SPE_FILENAME: Final[str] = "spe.parquet"
