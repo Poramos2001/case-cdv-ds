@@ -1,8 +1,11 @@
 import logging
 import sys
+from pathlib import Path
 
+from etl.constants import PROCESSED_DIR
 from etl.extract import ONSExtractor
 from etl.helpers import build_month_range
+from etl.load import load_data
 from etl.transform import transform_data
 
 
@@ -27,8 +30,6 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
 
     months = build_month_range(first_date, last_date)
 
-    # from etl.load import load_data
-
     # Data extraction
     raw_complex, raw_spe = ONSExtractor().extract_range(months)
 
@@ -37,5 +38,7 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
         raw_complex, raw_spe
     )
 
-    # # Data loading
-    # load_data(transformed_data)
+    # Data loading
+    load_data(
+        transformed_complex, transformed_spe, output_dir=Path(PROCESSED_DIR)
+    )
