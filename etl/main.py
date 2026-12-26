@@ -37,14 +37,18 @@ def run(
     months = build_month_range(first_date, last_date)
 
     # Data extraction
+    logging.info(
+        f"Extracting data from {months[0][0]}-{months[0][1]} to "
+        f"{months[-1][0]}-{months[-1][1]}\n"
+    )
     raw_complex, raw_spe = ONSExtractor().extract_range(months)
 
     # Data transformation
-    transformed_complex, transformed_spe = transform_data(
-        raw_complex, raw_spe
-    )
+    logging.info("\n\nTransforming data\n")
+    transformed_complex, transformed_spe = transform_data(raw_complex, raw_spe)
 
     # Data loading
+    logging.info("\n\nLoading data\n")
     load_data(
         transformed_complex, transformed_spe, output_dir=Path(PROCESSED_DIR)
     )
