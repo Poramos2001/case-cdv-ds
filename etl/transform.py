@@ -19,7 +19,16 @@ from etl.constants import (
 
 LOGGER = logging.getLogger(__name__)
 
-_REPORT_COLUMNS = ["nom_conjuntousina", "nom_usina", "din_instante"]
+_SPE_REPORT_COLUMNS = ["nom_conjuntousina", "nom_usina", "din_instante"]
+_SPE_REASONS = (
+    REASON_DUPLICATE,
+    REASON_NULL_WIND,
+    REASON_NULL_GENERATION,
+    REASON_NULL_INVALID_WIND_FLAG,
+    REASON_INVALID_WIND,
+)
+_COMPLEX_REPORT_COLUMNS = ["nom_usina", "din_instante"]
+_COMPLEX_REASONS = (REASON_DUPLICATE,)
 
 
 def _clean_spe(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -50,7 +59,7 @@ def _clean_spe(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     reasons = masks[discard].apply(
         lambda row: "; ".join(row.index[row]), axis=1
     )
-    discarded = df.loc[discard, _REPORT_COLUMNS].assign(reason=reasons)
+    discarded = df.loc[discard, _SPE_REPORT_COLUMNS].assign(reason=reasons)
     return df.loc[~discard], discarded
 
 
@@ -74,11 +83,22 @@ def _filter_cdv_spes(df: pd.DataFrame) -> pd.DataFrame:
     return kept
 
 
-def _format_rows(discarded: pd.DataFrame, limit: int | None) -> list[str]:
+def _clean_complex(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split the complex data into kept rows and discarded duplicate rows
+    (first occurrence is kept)."""
+    duplicated = df.duplicated(keep="first")
+    discarded = df.loc[duplicated, _COMPLEX_REPORT_COLUMNS].assign(
+        reason=REASON_DUPLICATE
+    )
+    return df.loc[~duplicated], discarded
+
+
+def _format_rows(
+    discarded: pd.DataFrame, limit: int | None
+) -> list[str]:
     shown = discarded if limit is None else discarded.head(limit)
     lines = [
-        f"  {row.nom_conjuntousina} | {row.nom_usina} | {row.din_instante} | "
-        f"{row.reason}"
+        "  " + " | ".join(str(value) for value in row)
         for row in shown.itertuples(index=False)
     ]
     if limit is not None and len(discarded) > limit:
@@ -87,6 +107,8 @@ def _format_rows(discarded: pd.DataFrame, limit: int | None) -> list[str]:
 
 
 def _build_dq_report(
+    name: str,
+    reasons: tuple[str, ...],
     raw: pd.DataFrame,
     kept: pd.DataFrame,
     discarded: pd.DataFrame,
@@ -95,7 +117,7 @@ def _build_dq_report(
     total = len(raw)
     pct = len(discarded) / total * 100 if total else 0.0
     lines = [
-        "Data quality report (detailed data)",
+        f"Data quality report ({name} data)",
         f"Rows in: {total} | kept: {len(kept)} | "
         f"discarded: {len(discarded)} ({pct:.2f}%)",
     ]
@@ -104,27 +126,48 @@ def _build_dq_report(
     if discarded.empty:
         lines.append("  none")
     else:
-        for label in (
-            REASON_DUPLICATE,
-            REASON_NULL_WIND,
-            REASON_NULL_GENERATION,
-            REASON_NULL_INVALID_WIND_FLAG,
-            REASON_INVALID_WIND,
-        ):
+        for label in reasons:
             matches = discarded["reason"].str.contains(label, regex=False)
             count = int(matches.sum())
             lines.append(f"  {label}: {count}")
 
-        lines.append(
-            "Discarded rows (nom_conjuntousina | nom_usina | din_instante "
-            "| reason):"
-        )
+        columns = " | ".join(discarded.columns)
+        lines.append(f"Discarded rows ({columns}):")
         lines.extend(_format_rows(discarded, limit))
 
     lines.append("Null percentage per column (after cleaning):")
     null_pct = kept.isna().mean().mul(100).sort_values(ascending=False)
     lines.extend(f"  {col}: {value:.2f}%" for col, value in null_pct.items())
     return "\n".join(lines)
+
+
+def _log_dq_report(
+    name: str,
+    reasons: tuple[str, ...],
+    raw: pd.DataFrame,
+    kept: pd.DataFrame,
+    discarded: pd.DataFrame,
+    max_rows: int,
+) -> None:
+    """Log the data quality report. If more than `max_rows` rows were
+    discarded, the full report is also written to `DQ_REPORT_DIR`."""
+    LOGGER.info(
+        "\n%s",
+        _build_dq_report(name, reasons, raw, kept, discarded, limit=max_rows),
+    )
+    if len(discarded) > max_rows:
+        report_dir = Path(DQ_REPORT_DIR)
+        report_dir.mkdir(parents=True, exist_ok=True)
+        path = (
+            report_dir
+            / f"dq_report_{name}_{datetime.now():%Y%m%d_%H%M%S}.log"
+        )
+        path.write_text(
+            _build_dq_report(name, reasons, raw, kept, discarded, limit=None)
+            + "\n",
+            encoding="utf-8",
+        )
+        LOGGER.info("Full data quality report written to %s", path)
 
 
 def transform_data(
@@ -135,41 +178,34 @@ def transform_data(
     """Transform the extracted data and log a data quality report.
 
     The detailed (SPE) data is cleaned, filtered to the CDV SPEs and gets its
-    project. The complex data only has its duplicate rows dropped.
+    project. The complex data only has its duplicate rows dropped. A data
+    quality report is logged for each.
 
     Args:
         raw_complex: Eolic complex level data, only duplicate rows are
             dropped (first occurrence is kept).
         raw_spe: Detailed data.
-        max_rows: Maximum number of discarded rows shown in the log. If more
-            rows than this were discarded, the full report is also written to
-            `data/dq_reports/`.
+        max_rows: Maximum number of discarded rows shown in each log report.
+            If more rows than this were discarded, the full report is also
+            written to `data/dq_reports/`.
 
     Returns:
         (complex, spe): the transformed dataframes.
     """
-    spe, discarded = _clean_spe(raw_spe)
-
-    LOGGER.info(
-        "\n%s", _build_dq_report(raw_spe, spe, discarded, limit=max_rows)
+    spe, spe_discarded = _clean_spe(raw_spe)
+    _log_dq_report(
+        "detailed", _SPE_REASONS, raw_spe, spe, spe_discarded, max_rows
     )
-    if len(discarded) > max_rows:
-        report_dir = Path(DQ_REPORT_DIR)
-        report_dir.mkdir(parents=True, exist_ok=True)
-        path = report_dir / f"dq_report_{datetime.now():%Y%m%d_%H%M%S}.log"
-        path.write_text(
-            _build_dq_report(raw_spe, spe, discarded, limit=None) + "\n",
-            encoding="utf-8",
-        )
-        LOGGER.info("Full data quality report written to %s", path)
-
     spe = _filter_cdv_spes(spe)
 
-    complex_ = raw_complex.drop_duplicates(keep="first")
-    LOGGER.info(
-        "Complex data: dropped %d duplicate rows of %d",
-        len(raw_complex) - len(complex_),
-        len(raw_complex),
+    complex_, complex_discarded = _clean_complex(raw_complex)
+    _log_dq_report(
+        "complex",
+        _COMPLEX_REASONS,
+        raw_complex,
+        complex_,
+        complex_discarded,
+        max_rows,
     )
 
     return complex_, spe
