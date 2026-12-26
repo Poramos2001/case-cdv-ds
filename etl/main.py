@@ -2,6 +2,8 @@ import logging
 import sys
 from pathlib import Path
 
+import pandas as pd
+
 from etl.constants import PROCESSED_DIR
 from etl.extract import ONSExtractor
 from etl.helpers import build_month_range
@@ -9,7 +11,9 @@ from etl.load import load_data
 from etl.transform import transform_data
 
 
-def run(first_date: str | None = None, last_date: str | None = None) -> None:
+def run(
+    first_date: str | None = None, last_date: str | None = None
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     ETL main function, runs the pipeline for the specified date range, if no
     range is specified, it will run for the last six months, including the
@@ -23,7 +27,9 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
         ValueError: If only one of the dates is given, or the range is invalid.
 
     Returns:
-        None
+        tuple[pd.DataFrame, pd.DataFrame]: The transformed eolic complex level
+            data and the transformed detailed data, the same ones written to
+            the processed parquet files.
     """
     if not logging.getLogger().handlers:
         logging.basicConfig(level=logging.INFO, stream=sys.stdout)
@@ -42,3 +48,5 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
     load_data(
         transformed_complex, transformed_spe, output_dir=Path(PROCESSED_DIR)
     )
+
+    return transformed_complex, transformed_spe
