@@ -1,0 +1,74 @@
+{
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_07.parquet": {
+    "etag": "2f47380c9edb407a3f88e8af0038fa31-3",
+    "last_modified": "2026-12-23T14:29:43+00:00",
+    "size": 16483863,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_08.parquet": {
+    "etag": "e6b43d6f61853d187861600c8dbf8419-3",
+    "last_modified": "2026-12-23T14:39:30+00:00",
+    "size": 15620664,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_09.parquet": {
+    "etag": "847437a61f10ab948d2578b103767e48-4",
+    "last_modified": "2026-12-23T14:49:21+00:00",
+    "size": 17983316,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_10.parquet": {
+    "etag": "e2f894fd4835e869a6f0808ee421bf7f-4",
+    "last_modified": "2026-12-23T14:58:51+00:00",
+    "size": 18126905,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_11.parquet": {
+    "etag": "1c1408d12c247cdae6694fe027ee6907-3",
+    "last_modified": "2026-12-24T22:15:48+00:00",
+    "size": 14509146,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_detail_tm/RESTRICAO_COFF_EOLICA_DETAIL_2026_12.parquet": {
+    "etag": "2749366309e337ea5897f74c7c3f0fbe-3",
+    "last_modified": "2026-12-24T22:08:08+00:00",
+    "size": 11500901,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_07.parquet": {
+    "etag": "05874b1525d6ce0ac20ff5168cddb03e-2",
+    "last_modified": "2026-12-23T13:42:26+00:00",
+    "size": 5414592,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_08.parquet": {
+    "etag": "22dc2a4d9feef6fef1a26380aa747c88-2",
+    "last_modified": "2026-12-23T13:44:46+00:00",
+    "size": 5657364,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_09.parquet": {
+    "etag": "bbe5f5c9b91f8e5548a5878c82fcb112-2",
+    "last_modified": "2026-12-23T13:46:33+00:00",
+    "size": 5370603,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_10.parquet": {
+    "etag": "a782c387ae03e0779b8a5d7b7a4c546a",
+    "last_modified": "2026-12-23T13:48:17+00:00",
+    "size": 5131280,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_11.parquet": {
+    "etag": "0ee032c10a5600b4c51a684768d5a883",
+    "last_modified": "2026-12-24T22:08:35+00:00",
+    "size": 4736243,
+    "version_id": null
+  },
+  "ons-aws-prod-opendata/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_12.parquet": {
+    "etag": "961eeffa9a63bf79ec49c9f98d139498",
+    "last_modified": "2026-12-24T22:07:14+00:00",
+    "size": 3784904,
+    "version_id": null
+  }
+}

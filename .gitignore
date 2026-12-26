@@ -227,3 +227,7 @@ case_DS.md
 
 # Notes
 historico.md
+
+# Data
+data/raw/*
+!.ons_manifest.json
