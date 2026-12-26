@@ -1,3 +1,6 @@
+import logging
+import sys
+
 from etl.extract import ONSExtractor
 from etl.helpers import build_month_range
 from etl.transform import transform_data
@@ -19,6 +22,9 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
     Returns:
         None
     """
+    if not logging.getLogger().handlers:
+        logging.basicConfig(level=logging.INFO, stream=sys.stdout)
+
     months = build_month_range(first_date, last_date)
 
     # from etl.load import load_data
