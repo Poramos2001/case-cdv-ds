@@ -100,8 +100,8 @@ def _build_dq_report(
         )
         lines.extend(_format_rows(discarded, limit))
 
-    lines.append("Null percentage per column (before cleaning):")
-    null_pct = raw.isna().mean().mul(100).sort_values(ascending=False)
+    lines.append("Null percentage per column (after cleaning):")
+    null_pct = kept.isna().mean().mul(100).sort_values(ascending=False)
     lines.extend(f"  {col}: {value:.2f}%" for col, value in null_pct.items())
     return "\n".join(lines)
 
