@@ -1,5 +1,6 @@
 from etl.extract import ONSExtractor
 from etl.helpers import build_month_range
+from etl.transform import transform_data
 
 
 def run(first_date: str | None = None, last_date: str | None = None) -> None:
@@ -20,14 +21,15 @@ def run(first_date: str | None = None, last_date: str | None = None) -> None:
     """
     months = build_month_range(first_date, last_date)
 
-    # from etl.transform import transform_data
     # from etl.load import load_data
 
     # Data extraction
     raw_complex, raw_spe = ONSExtractor().extract_range(months)
 
-    # # Data transformation
-    # transformed_data = transform_data(raw_data)
+    # Data transformation
+    transformed_complex, transformed_spe = transform_data(
+        raw_complex, raw_spe
+    )
 
     # # Data loading
     # load_data(transformed_data)
