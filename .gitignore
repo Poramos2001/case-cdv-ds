@@ -231,3 +231,4 @@ historico.md
 # Data
 data/raw/*
 !.ons_manifest.json
+data/processed/*
