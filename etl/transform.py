@@ -93,9 +93,7 @@ def _clean_complex(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return df.loc[~duplicated], discarded
 
 
-def _format_rows(
-    discarded: pd.DataFrame, limit: int | None
-) -> list[str]:
+def _format_rows(discarded: pd.DataFrame, limit: int | None) -> list[str]:
     shown = discarded if limit is None else discarded.head(limit)
     lines = [
         "  " + " | ".join(str(value) for value in row)
@@ -159,8 +157,7 @@ def _log_dq_report(
         report_dir = Path(DQ_REPORT_DIR)
         report_dir.mkdir(parents=True, exist_ok=True)
         path = (
-            report_dir
-            / f"dq_report_{name}_{datetime.now():%Y%m%d_%H%M%S}.log"
+            report_dir / f"dq_report_{name}_{datetime.now():%Y%m%d_%H%M%S}.log"
         )
         path.write_text(
             _build_dq_report(name, reasons, raw, kept, discarded, limit=None)
