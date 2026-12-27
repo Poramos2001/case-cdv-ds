@@ -29,3 +29,11 @@ DQ_MAX_ROWS: Final[int] = 20
 PROCESSED_DIR: Final[str] = "data/processed"
 PROCESSED_COMPLEX_FILENAME: Final[str] = "complex.parquet"
 PROCESSED_SPE_FILENAME: Final[str] = "spe.parquet"
+
+# CdV colors for plotting
+HEX_COLORS: Final[tuple[str]] = (
+    "#ff0000",  # Total energies red
+    "#e2e52b",  # Yellow
+    "#82cc77",  # Greenish
+    "#3ec1e1",  # Blue
+)
