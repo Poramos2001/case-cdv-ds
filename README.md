@@ -4,6 +4,8 @@ Minha resolução do case de data science da Casa dos Ventos.
 
 ## Decisões de projeto do ETL (`etl/`)
 
+(Demais decisões encontram-se diretamente no notebook `main.ipynb`)
+
 ### Extract (`extract.py`)
 
 **Ferramentas**
