@@ -2,6 +2,26 @@
 
 Minha resolução do case de data science da Casa dos Ventos.
 
+## Como executar
+
+Requer Python 3.12+ e acesso à internet (os dados são baixados do bucket público da ONS, sem credenciais AWS).
+
+```bash
+# Com uv (recomendado, usa o uv.lock)
+uv sync
+
+# Ou com pip
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Depois abra o `main.ipynb` (VS Code ou `jupyter lab`), selecione o kernel do `.venv` e rode as células em ordem, **a partir da raiz do repositório**: os caminhos (`data/`, `etl/spes_casa_dos_ventos.csv`) são relativos a ela.
+
+A primeira execução baixa os arquivos para `data/raw/`. As seguintes só baixam o que mudou no bucket. O ETL roda na célula `etl.run()`, que por padrão pega os últimos 6 meses. Para outro período, use `etl.run("2025-01", "2025-06")`. Os dados tratados ficam em `data/processed/` e os relatórios de qualidade em `data/dq_reports/`.
+
+O ETL também roda fora do notebook: `python -c "import etl; etl.run()"`.
+
 ## Decisões de projeto do ETL (`etl/`)
 
 (Demais decisões encontram-se diretamente no notebook `main.ipynb`)
